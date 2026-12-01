@@ -768,9 +768,10 @@
     return `<div class="map-wrap"><div id="${id}" class="map${tall ? " tall" : ""}" dir="ltr" role="region" aria-label="خريطة"></div><div class="map-empty" id="${id}-empty" hidden></div></div>`;
   }
   function layersFor(filter) {
-    if (filter == null) return S.layers;
-    if (filter instanceof Set) return S.layers.filter(l => filter.has(l.pid));
-    return S.layers.filter(l => l.pid === filter);
+    const LS = S.layers.filter(l => !HIDE_LAYERS.has(l.id));
+    if (filter == null) return LS;
+    if (filter instanceof Set) return LS.filter(l => filter.has(l.pid));
+    return LS.filter(l => l.pid === filter);
   }
   async function loadGeo(layer) {
     if (S.geo[layer.id] && S.geo[layer.id].v === layer.updatedAt) return S.geo[layer.id].g;
@@ -779,6 +780,7 @@
     else if (layer.geoAsset) {
       try { const r = await fetch(blobURL(layer.geoAsset)); if (r.ok) g = await r.json(); } catch (e) { g = null; }
     }
+    g = splitGeo(layer.id, g);
     S.geo[layer.id] = { v: layer.updatedAt, g };
     return g;
   }
@@ -835,12 +837,52 @@
   const VALVE = "#0f766e";
   const isProgLayer = l => !l.kind && (/progres|موقف\s*الأعمال|موقف الاعمال/i.test((l.name || "") + " " + (l.fileName || "")) || (l.fileColors && /^QW-/.test(l.pid || "")));
   // manual status overrides per layer id (Makkah royal-palaces supply line → under execution)
-  const LAYER_ST = { "Lmwg953n4": "wip" };
+  const LAYER_ST = {};
   // per-feature overrides (Mina: line near Al-Khaif, camps 11-38 / 2-108 → completed)
-  const FEAT_ST = { "Lmwga298i": { "Polyline [8FAB]:0": "done", "Polyline [8FAA]:0": "done", "Polyline [8FA9]:0": "done" } };
+  // per-feature overrides (by feature name, or "#<_i>") — map status per the weekly report of 28 Nov 2026
+  const ARMZ_ST = {
+    "Polyline [1FFD5]:0": "done", "Polyline [1FC80]:0": "done", "Polyline [1F76C]:0": "done", "Polyline [1FFBC]:0": "done", "Polyline [1FFA9]:0": "done", "Polyline [1FFBD]:0": "wip",
+    "Polyline [1FFD4]:0": "wip", "Polyline [1FFD3]:0": "wip", "Polyline [1F995]:0": "wip", "Polyline [1FFC9]:0": "wip", "Polyline [1FACB]:0": "wip", "Polyline [1FFC8]:0": "wip", "Polyline [20455]:0": "wip",
+    "Polyline [2011B]:0": "done", "Polyline [2011A]:0": "done", "Polyline [1FF7E]:0": "done", "Polyline [1EC3E]:0": "done", "Polyline [1FF7F]:0": "done", "Polyline [1FF8A]:0": "done",
+    "Polyline [1FF7D]:0": "todo", "Polyline [1FEA1]:0": "todo", "Polyline [1FF89]:0": "todo",
+    "Polyline [1FFD6]:0": "done", "Polyline [1EC3C]:0": "done", "Polyline [1EC3A]:0": "done",
+    "Polyline [1FF7C]:0": "done", "Polyline [1FE31]:0": "done", "Polyline [1F89D]:0": "done", "Polyline [1FF78]:0": "done",
+    "Polyline [204D7]:0": "todo", "Polyline [204D6]:0": "todo",
+    "Polyline [1FF7A]:0": "wip", "Polyline [20119]:0": "todo", "Polyline [1FF7B]:0": "wip", "Polyline [1F676]:0": "wip",
+  };
+  const FEAT_ST = {
+    "Lmwga298i": { "Polyline [8FAB]:0": "done", "Polyline [8FAA]:0": "done", "Polyline [8FA9]:0": "done",
+      "Polyline [8F8E]:0": "done", "Polyline [8F91]:0": "wip",
+      "Polyline [8F97]:0": "done", "Polyline [8F94]:0": "done", "Polyline [8F95]:0": "wip", "Polyline [8F92]:0": "wip",
+      "Polyline [3B5]:0": "done", "Polyline [906D]:0": "done" },
+    "Lmwg9txgl": ARMZ_ST, "Lmwg4fl84": ARMZ_ST,
+    "Lmwgamemj": { "#0": "done", "#1": "done", "#2": "wip", "#3": "wip", "#13": "wip", "#27": "done", "#28": "done", "#30": "done", "#32": "done", "#17": "wip" },
+  };
+  FEAT_ST["Lmwgajch1"] = FEAT_ST["Lmwgamemj"];
+  // duplicate uploads of the same KMZ (older copy hidden)
+  const HIDE_LAYERS = new Set(["Lmwg4fl84", "Lmwgajch1"]);
+  // split one line into parts by length fraction (from the line's first vertex): [from, to, status]
+  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.56, "todo"], [0.56, 0.78, "wip"], [0.78, 1, "done"]] } };
+  function splitGeo(layerId, g) {
+    const sp = SPLIT[layerId]; if (!sp || !g || !g.features) return g;
+    const dist = (a, b) => Math.hypot((a[0] - b[0]) * 103900, (a[1] - b[1]) * 111000);
+    const cut = (c, f0, f1) => { const cum = [0]; for (let i = 1; i < c.length; i++) cum.push(cum[i - 1] + dist(c[i - 1], c[i])); const T = cum[cum.length - 1], a = f0 * T, b = f1 * T, out = [];
+      const at = d => { let i = 1; while (i < c.length - 1 && cum[i] < d) i++; const t = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * t, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * t]; };
+      out.push(at(a)); for (let i = 0; i < c.length; i++) if (cum[i] > a && cum[i] < b) out.push(c[i]); out.push(at(b)); return { coords: out, len: b - a }; };
+    const feats = [];
+    g.features.forEach(f => { const p = f.properties || {}, parts = sp[p.name] || sp["#" + p._i]; if (!parts) { feats.push(f); return; }
+      const gm = f.geometry; let lines = gm.type === "LineString" ? [gm.coordinates] : gm.type === "MultiLineString" ? gm.coordinates : (gm.geometries || []).filter(x => x.type === "LineString").map(x => x.coordinates);
+      if (!lines.length) { feats.push(f); return; }
+      const lenOf = c => c.reduce((s, x, i) => i ? s + dist(c[i - 1], x) : 0, 0); let k = 0; lines.forEach((c, i) => { if (lenOf(c) > lenOf(lines[k])) k = i; });
+      lines.forEach((c, i) => { if (i !== k) feats.push({ type: "Feature", properties: Object.assign({}, p, { _st: parts[0][2], _len: lenOf(c) }), geometry: { type: "LineString", coordinates: c } }); });
+      parts.forEach(([f0, f1, st]) => { const r = cut(lines[k], f0, f1); feats.push({ type: "Feature", properties: Object.assign({}, p, { _st: st, _len: r.len }), geometry: { type: "LineString", coordinates: r.coords } }); });
+    });
+    return Object.assign({}, g, { features: feats });
+  }
   function statusOf(props, layer) {
+    if (props._st) return props._st;
     if (layer && LAYER_ST[layer.id]) return LAYER_ST[layer.id];
-    const fo = layer && FEAT_ST[layer.id]; if (fo && fo[props.name]) return fo[props.name];
+    const fo = layer && FEAT_ST[layer.id]; if (fo && (fo[props.name] || fo["#" + props._i])) return fo[props.name] || fo["#" + props._i];
     const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(props.stroke || props["icon-color"] || ""));
     if (!m) return null; const [r, g, b] = [1, 2, 3].map(i => parseInt(m[i], 16));
     if (b >= 180 && r <= 90 && g <= 170) return "done";
