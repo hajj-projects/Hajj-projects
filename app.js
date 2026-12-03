@@ -253,7 +253,7 @@
     const W = curWeek();
     renderTabs(W);
     renderHeader(W);
-    if (STATIC) { const b = $("#syncBadge"); b.className = "sync"; b.textContent = "نسخة منشورة" + (S.staticAt ? " · " + new Date(S.staticAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : ""); }
+    if (STATIC) { const b = $("#syncBadge"); if (b) b.style.display = "none"; }
     showBanner();
     const r = route(), v = $("#view");
     if (isDoneRoute(r) || r === "done-map") {
