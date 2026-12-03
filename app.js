@@ -410,10 +410,17 @@
       ${kpi("تحت التنفيذ – حج 1448هـ", `<span class="num">${mil(ongV)}</span>`, "مليون ريال", `${ongN} مشروعاً · ${pct(allV ? ongV / allV : null, 0)} من الإجمالي`)}
       ${kpi("المشاريع المكتملة", `<span class="num">${mil(doneV)}</span>`, "مليون ريال", `${DP.length} مشروعاً${years.length ? ` · ${years[0]}–${years[years.length - 1]}هـ` : ""}`)}
     </div>
+    <h2 class="section-title">منجزات المشاريع المكتملة</h2>
+    <div class="grid g-kpi g-kpi7">
+      ${tile("خطوط المياه", t.has.water, km(t.water), "كم")}${tile("خطوط الصرف الصحي", t.has.sewer, km(t.sewer), "كم")}
+      ${tile("المحابس", t.has.valves, nf(t.valves), "محبس")}${tile("الشبكيات", t.has.networks, nf(t.networks), "شبكية")}
+      ${tile("خزانات جديدة (إنشاء)", t.has.tanksNew, nf(t.tanksNew), "خزان")}${tile("خزانات مؤهلة (تأهيل)", t.has.tanksReh, nf(t.tanksReh), "خزان")}${tile("محطات الضخ", t.has.stations, nf(t.stations), "")}
+      ${extraCounts(DQ).map(([c, n]) => tile(c, true, nf(n), "")).join("")}
+    </div>
+    ${seasonGoals()}
     <h2 class="section-title">الأثر التراكمي الحالي في المشاعر المقدسة فيما يخص التوسع بدورات المياه عن ما قبل عام 1445هـ</h2>
     ${cumKpis()}
     <div class="small muted" style="margin-top:6px">${esc(CUM_NOTE)}</div>
-    ${seasonGoals()}
     <div class="grid g-2" style="margin-top:16px">
       <div class="card"><h2><a href="#overview">مشاريع تحت التنفيذ لخدمة حج 1448هـ</a> <span class="hint">${ongN} مشروعاً · ${mil(ongV)} مليون ريال</span></h2>
         <div class="scroll-x"><table class="tbl"><thead><tr><th>الفرع</th><th>العدد</th><th>القيمة (مليون ريال)</th><th>الإنجاز</th></tr></thead><tbody>
@@ -436,13 +443,7 @@
         <tr><td><b>الإجمالي</b></td><td class="n"><b>${allN}</b></td><td class="n"><b>${mil(allV)}</b></td><td></td></tr>
       </tbody></table></div></div>
     </div>
-    <h2 class="section-title">منجزات المشاريع المكتملة</h2>
-    <div class="grid g-kpi g-kpi7">
-      ${tile("خطوط المياه", t.has.water, km(t.water), "كم")}${tile("خطوط الصرف الصحي", t.has.sewer, km(t.sewer), "كم")}
-      ${tile("المحابس", t.has.valves, nf(t.valves), "محبس")}${tile("الشبكيات", t.has.networks, nf(t.networks), "شبكية")}
-      ${tile("خزانات جديدة (إنشاء)", t.has.tanksNew, nf(t.tanksNew), "خزان")}${tile("خزانات مؤهلة (تأهيل)", t.has.tanksReh, nf(t.tanksReh), "خزان")}${tile("محطات الضخ", t.has.stations, nf(t.stations), "")}
-      ${extraCounts(DQ).map(([c, n]) => tile(c, true, nf(n), "")).join("")}
-    </div>`;
+`;
     const labels = years.map(y => y + "هـ").concat(["1448هـ"]);
     const stackTop = (fmt) => ({ id: "stackTop", afterDatasetsDraw(ch) { const ctx = ch.ctx; ctx.save(); ctx.font = "700 12px " + getComputedStyle(document.body).fontFamily; ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
       ch.data.labels.forEach((l, k) => { let sum = 0, top = Infinity, x = 0; ch.data.datasets.forEach((ds, di) => { const v = ds.data[k] || 0; if (!v) return; sum += v; const b = ch.getDatasetMeta(di).data[k]; if (b && b.y < top) { top = b.y; x = b.x; } }); if (sum) ctx.fillText(fmt(sum), x, top - 4); }); ctx.restore(); } });
