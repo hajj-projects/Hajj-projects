@@ -428,6 +428,7 @@
     <h2 class="section-title">الأثر التراكمي الحالي في المشاعر المقدسة فيما يخص التوسع بدورات المياه عن ما قبل عام 1445هـ</h2>
     ${cumKpis()}
     <div class="small muted" style="margin-top:6px">${esc(CUM_NOTE)}</div>
+    <div class="card" style="margin-top:16px"><h2>خريطة المشاريع <span class="hint">تحت التنفيذ لحج 1448هـ والمشاريع المكتملة</span></h2>${mapBlock("hMap", null, true)}</div>
     <div class="grid g-2" style="margin-top:16px">
       <div class="card"><h2><a href="#overview">مشاريع تحت التنفيذ لخدمة حج 1448هـ</a> <span class="hint">${ongN} مشروعاً · ${mil(ongV)} مليون ريال</span></h2>
         <div class="scroll-x"><table class="tbl"><thead><tr><th>الفرع</th><th>العدد</th><th>القيمة (مليون ريال)</th><th>الإنجاز</th></tr></thead><tbody>
@@ -451,6 +452,7 @@
       </tbody></table></div></div>
     </div>
 `;
+    initMap("hMap", new Set([...curLayerFilter(W), ...doneLayerFilter()]), false);
     const labels = years.map(y => y + "هـ").concat(["1448هـ"]);
     const stackTop = (fmt) => ({ id: "stackTop", afterDatasetsDraw(ch) { const ctx = ch.ctx; ctx.save(); ctx.font = "700 12px " + getComputedStyle(document.body).fontFamily; ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
       ch.data.labels.forEach((l, k) => { let sum = 0, top = Infinity, x = 0; ch.data.datasets.forEach((ds, di) => { const v = ds.data[k] || 0; if (!v) return; sum += v; const b = ch.getDatasetMeta(di).data[k]; if (b && b.y < top) { top = b.y; x = b.x; } }); if (sum) ctx.fillText(fmt(sum), x, top - 4); }); ctx.restore(); } });
