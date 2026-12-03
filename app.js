@@ -186,7 +186,9 @@
   if (HIDE_SEC) window.SECURITY = null;
   // static copy (e.g. GitHub Pages): stored files are read from data/blob/<id>, the data from data/snapshot.json
   const STATIC = !!window.STATIC_SITE;
-  const blobURL = id => (STATIC ? "data/blob/" : "/_blob/") + id;
+  const DATA_BASE = window.DATA_BASE || "";
+  const V2 = !!window.LAYOUT_V2; // alternate layout: الإجمالي العام + year pills (1448 = overview only)
+  const blobURL = id => (STATIC ? DATA_BASE + "data/blob/" : "/_blob/") + id;
   window.blobURL = blobURL;
   let ONGOING = false;
   try { if (location.hash === "#ongoing") sessionStorage.setItem("ongoingOnly", "1"); else if (!location.hash) sessionStorage.removeItem("ongoingOnly"); ONGOING = sessionStorage.getItem("ongoingOnly") === "1"; } catch (e) { ONGOING = location.hash === "#ongoing"; }
@@ -200,6 +202,12 @@
     const r = route(), sec = section();
     if (r !== "data") S.lastSec = sec;
     const ong = sec === "cur" || sec === "sec";
+    if (V2) {
+      const cyV = sec === "done" ? (r.startsWith("done-") ? r.slice(5) : r.startsWith("c-") && S.done ? String((S.done.projects.find(p => cslug(p.id) === r) || {}).year || "") : "") : null;
+      $("#secbar").innerHTML = `<div class="segrow homerow"><a href="#home" class="seg seg-home ${sec === "home" ? "on" : ""}">الإجمالي العام</a></div>` +
+        `<div class="segrow yearrow"><a href="#overview" class="seg ${ong ? "on" : ""}">1448هـ <small style="opacity:.8;font-weight:500">(تحت التنفيذ)</small></a>` +
+        doneYears().map(y => `<a href="#done-${y}" class="seg ${cyV === String(y) ? "on" : ""}">${y ? y + "هـ" : "غير محدد"}</a>`).join("") + `</div>`;
+    } else
     $("#secbar").innerHTML = (ONGOING ? "" : `<div class="segrow homerow"><a href="#home" class="seg seg-home ${sec === "home" ? "on" : ""}">الإجمالي العام</a></div>`) + `<div class="segrow"><a href="#overview" class="seg ${ong ? "on" : ""}">مشاريع تحت التنفيذ لخدمة حج 1448هـ</a>` +
       (ONGOING || HIDE_DONE ? "" : `<a href="#done" class="seg ${sec === "done" ? "on" : ""}">المشاريع المكتملة</a>`) + `</div>` +
       (ong && window.SECURITY ? `<div class="subseg" role="tablist" aria-label="مشاريع تحت التنفيذ"><a href="#overview" class="sseg ${sec === "cur" ? "on" : ""}">المكاسب السريعة</a>` +
@@ -211,7 +219,7 @@
     if (sec === "home") items = [["home", "الإجمالي العام"]];
     else if (sec === "cur") {
       items = [["overview", "نظرة عامة"]];
-      (W ? W.projects : []).forEach(p => items.push([slug(p.id), shortName(p)]));
+      if (!V2) (W ? W.projects : []).forEach(p => items.push([slug(p.id), shortName(p)]));
       if (!ONGOING && canManage()) items.push(["sep"], ["data", "إدارة البيانات"]);
     } else if (sec === "sec") {
       items = [["security", "نظرة عامة"]];
@@ -259,11 +267,11 @@
     if (r === "security") return renderSecurity(v);
     if (r.startsWith("sec-g")) { const g = window.SECURITY && window.SECURITY.groups[+r.slice(5) - 1]; if (g) return renderSecGroup(v, g); location.hash = "#security"; return; }
     if (!W) { v.innerHTML = `<div class="empty">لا توجد بيانات بعد. ارفع ملف Excel الأسبوعي من صفحة «إدارة البيانات».</div>`; return; }
-    if (r === "overview") renderOverview(v, W);
+    if (r === "overview") { renderOverview(v, W); if (V2) v.querySelectorAll('a[href^="#p-"]').forEach(a => { a.removeAttribute("href"); a.style.cursor = "default"; }); }
     else if (r === "map") renderMapPage(v, curLayerFilter(W), "cur");
     else {
       const p = W.projects.find(x => slug(x.id) === r);
-      if (p) renderProject(v, W, p); else { location.hash = "#overview"; return; }
+      if (p && !V2) renderProject(v, W, p); else { location.hash = "#overview"; return; }
     }
   }
   function curLayerFilter(W) { return new Set((W ? W.projects.map(p => p.id) : []).concat([GEN_LAYER])); }
@@ -1888,7 +1896,7 @@
   }
   async function useStatic() {
     try {
-      const r = await fetch("data/snapshot.json?v=" + (window.STATIC_VER || "")); if (!r.ok) return false;
+      const r = await fetch(DATA_BASE + "data/snapshot.json?v=" + (window.STATIC_VER || "")); if (!r.ok) return false;
       const d = await r.json(); if (!d || !Array.isArray(d.weeks) || !d.weeks.length) return false;
       S.staticAt = d.exportedAt || null;
       S.weeks = d.weeks.slice().sort((a, b) => a.weekId < b.weekId ? -1 : 1);
