@@ -295,9 +295,10 @@
       return;
     }
     if (sec === "done") {
-      $("#title").textContent = "المشاريع المكتملة";
-      const D = S.done;
-      $("#subtitle").textContent = D ? D.projects.length + " مشروعاً · مصنّفة حسب سنة الانتهاء الهجرية" : "لا توجد قائمة بعد";
+      const D = S.done, rr = route();
+      const yH = rr.startsWith("done-") ? rr.slice(5) : rr.startsWith("c-") && D ? String((D.projects.find(p => cslug(p.id) === rr) || {}).year || "") : "";
+      $("#title").textContent = yH && yH !== "0" ? "مشاريع حج عام " + yH + "هـ" : "المشاريع المكتملة";
+      $("#subtitle").textContent = !D ? "لا توجد قائمة بعد" : yH && yH !== "0" ? "المشاريع المكتملة لخدمة موسم الحج" : "مصنّفة حسب سنة الانتهاء الهجرية";
       const b0 = $("#syncBadge");
       b0.className = "sync " + (S.doneSource === "live" ? "live" : "warn"); b0.textContent = S.doneSource === "live" ? "● متصل — يتحدّث تلقائياً" : "بيانات مضمّنة";
       $("#footSrc").textContent = D && D.sourceFile ? "المصدر: \u2068" + D.sourceFile + "\u2069" : "";
