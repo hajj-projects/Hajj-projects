@@ -1750,7 +1750,7 @@
       </div>
       <div class="grid g-2" style="margin-top:16px">
         <div class="card"><h2>هدف المشروع</h2>${obj.length ? `<ul class="objective">${obj.map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : `<div class="empty">لم يُدخل هدف المشروع بعد (عمود «هدف المشروع» في ملف المشاريع المكتملة).</div>`}
-          ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}</div>
+          ${(() => { const n = String(p.note || "").replace(/\s*قيمة العقد في عرض المشاريع[^.]*\.?/g, "").trim(); return n ? `<div class="note">${esc(n)}</div>` : ""; })()}</div>
         <div class="card"><h2>ملخص المنجزات</h2><div class="facts" style="margin-top:0">
           ${tile("خطوط المياه", t.has.water, nf(t.water), "م.ط")}${tile("خطوط الصرف الصحي", t.has.sewer, nf(t.sewer), "م.ط")}
           ${tile("المحابس", t.has.valves, nf(t.valves), "عدد")}${tile("الشبكيات", t.has.networks, nf(t.networks), "عدد")}
