@@ -215,6 +215,12 @@
       (sec === "done" ? (() => { const cy = r.startsWith("done-") ? r.slice(5) : r.startsWith("c-") && S.done ? String((S.done.projects.find(p => cslug(p.id) === r) || {}).year || "") : ""; 
         return `<div class="subseg" role="tablist" aria-label="المشاريع المكتملة حسب العام"><a href="#done" class="sseg ${r === "done" ? "on" : ""}">كل السنوات</a>` +
           doneYears().map(y => `<a href="#done-${y}" class="sseg ${cy === String(y) ? "on" : ""}">${y ? y + "هـ" : "غير محدد"}</a>`).join("") + `</div>`; })() : "");
+    if (V2 && sec === "cur") {
+      // 1448: overview only — show the funding source like the completed-year pages
+      const n = W ? W.projects.length : 0;
+      $("#tabs").innerHTML = `<span class="ftab-lbl">مصدر التمويل:</span><button type="button" class="ftab" aria-current="page">الكل <span class="num">${n}</span></button><button type="button" class="ftab">${esc(FUND_MAK)} <span class="num">${n}</span></button>`;
+      return;
+    }
     let items;
     if (sec === "home") items = [["home", "الإجمالي العام"]];
     else if (sec === "cur") {
