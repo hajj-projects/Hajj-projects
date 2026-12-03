@@ -463,6 +463,25 @@
         plugins: { legend: { display: false }, tooltip: { ...tooltipBase, filter: it => it.raw > 0, callbacks: { label: c => c.dataset.label + ": " + c.raw.toFixed(2) + " مليون ريال" } } },
         scales: { x: { reverse: true, stacked: true, grid: { display: false }, ticks: { color: "#e3ecf8" } }, y: { stacked: true, position: "right", beginAtZero: true, grid: { color: "rgba(160,190,230,.14)" } } } } }));
   }
+  // contract (not executed) quantities of the project outputs, summed over the ongoing projects
+  function outputsBlock(W) {
+    const Q = W.quantities || [], SU = W.supplies || [];
+    const sumQ = re => Q.filter(q => re.test(q.item || "")).reduce((t, q) => t + (+q.contract || 0), 0);
+    const sumS = re => SU.filter(x => re.test(x.item || "")).reduce((t, x) => t + (+x.total || 0), 0);
+    const newL = sumQ(/تمديد/), repL = sumQ(/استبدال/), pipes = newL + repL;
+    const valves = sumQ(/المحابس/), nets = sumQ(/الشبكيات/), prv = sumS(/تخفيض ضغط/), meters = sumS(/قياس (ال)?تدفق/);
+    const SEWER = 350;
+    const t = (l, v, u, f) => `<div class="kpi"><div class="lbl">${l}</div><div class="val"><span class="num">${v}</span><small>${u}</small></div><div class="foot2">${f}</div></div>`;
+    return `<h2 class="section-title">مخرجات المشاريع <span class="hint" style="font-weight:500">الكميات التعاقدية الإجمالية</span></h2>
+    <div class="grid g-kpi">
+      ${t("خطوط أنابيب المياه", (pipes / 1000).toFixed(1), "كم", `<span class="num">${money(pipes)}</span> م.ط · جديدة <span class="num">${money(newL)}</span> + استبدال <span class="num">${money(repL)}</span>`)}
+      ${t("المحابس", money(valves), "محبس", "بوابة وفراشة وغسيل وهواء وتخفيض ضغط")}
+      ${t("الشبكيات", money(nets), "شبكية", "في المشاريع الأربعة")}
+      ${t("محابس تخفيض الضغط", money(prv), "محبس", "منى وعرفات ومزدلفة")}
+      ${t("عدادات قياس التدفق", money(meters), "عداد", "منى وعرفات ومزدلفة ومكة")}
+      ${t("خط صرف صحي", money(SEWER), "م.ط", "قطر 300 مم لمعالجة الطفوحات بمربع 35 بمنى")}
+    </div>`;
+  }
   function renderOverview(v, W) {
     const P = W.projects, prev = prevWeekOf(S.weekId);
     const total = P.reduce((s, p) => s + (p.value || 0), 0);
@@ -480,6 +499,7 @@
       <div class="kpi"><div class="lbl">الإنجاز الفعلي المتوسط</div><div class="val"><span class="num">${pct(wa)}</span></div><div class="foot2">المخطط <span class="num">${pct(wp)}</span> · الفرق <span class="num">${pts(wa != null && wp != null ? wa - wp : null)}</span> نقطة${prevWa != null ? ` · منذ الأسبوع السابق <span class="num">${pts(wa - prevWa)}</span>` : ""}</div></div>
       <div class="kpi"><div class="lbl">مؤشر الأداء الزمني</div><div class="val" style="font-size:20px">${counts.good} <small>متقدم</small></div><div class="foot2">${counts.ontrack} منتظم · ${counts.warning} متأخر · ${counts.critical} متعثر</div></div>
     </div>
+    ${outputsBlock(W)}
 
     <h2 class="section-title">أثر مشاريع المكاسب السريعة</h2>
     <div class="grid g-4">${impactCols(W)}</div>
