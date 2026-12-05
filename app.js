@@ -892,13 +892,14 @@
       "Polyline [8F97]:0": "done", "Polyline [8F94]:0": "done", "Polyline [8F95]:0": "wip", "Polyline [8F92]:0": "wip",
       "Polyline [3B5]:0": "done", "Polyline [906D]:0": "done" },
     "Lmwg9txgl": ARMZ_ST, "Lmwg4fl84": ARMZ_ST,
-    "Lmwgamemj": { "#0": "done", "#1": "done", "#2": "wip", "#3": "wip", "#13": "wip", "#27": "done", "#28": "done", "#30": "done", "#32": "done", "#17": "wip" },
+    "Lmwgamemj": { "#0": "done", "#1": "done", "#2": "wip", "#3": "wip", "#13": "wip", "#27": "done", "#28": "wip", "#30": "done", "#32": "done", "#17": "wip",
+      "#14": "done", "#34": "wip", "#29": "wip", "#33": "done", "#20": "done", "#21": "done", "#16": "wip" },
   };
   FEAT_ST["Lmwgajch1"] = FEAT_ST["Lmwgamemj"];
   // duplicate uploads of the same KMZ (older copy hidden)
   const HIDE_LAYERS = new Set(["Lmwg4fl84", "Lmwgajch1"]);
   // split one line into parts by length fraction (from the line's first vertex): [from, to, status]
-  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.56, "todo"], [0.56, 0.78, "wip"], [0.78, 1, "done"]] } };
+  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.55, "wip"], [0.55, 1, "done"]] } };
   function splitGeo(layerId, g) {
     const sp = SPLIT[layerId]; if (!sp || !g || !g.features) return g;
     const dist = (a, b) => Math.hypot((a[0] - b[0]) * 103900, (a[1] - b[1]) * 111000);
