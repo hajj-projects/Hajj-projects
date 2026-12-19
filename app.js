@@ -879,16 +879,16 @@
   // manual status overrides per layer id (Makkah royal-palaces supply line → under execution)
   const LAYER_ST = {};
   // per-feature overrides (Mina: line near Al-Khaif, camps 11-38 / 2-108 → completed)
-  // per-feature overrides (by feature name, or "#<_i>") — map status per the weekly report of 28 Nov 2026
+  // per-feature overrides (by feature name, or "#<_i>") — map status per the weekly reports (28 Nov, updated 19 Dec 2026)
   const ARMZ_ST = {
     "Polyline [1FFD5]:0": "done", "Polyline [1FC80]:0": "done", "Polyline [1F76C]:0": "done", "Polyline [1FFBC]:0": "done", "Polyline [1FFA9]:0": "done", "Polyline [1FFBD]:0": "wip",
     "Polyline [1FFD4]:0": "wip", "Polyline [1FFD3]:0": "wip", "Polyline [1F995]:0": "wip", "Polyline [1FFC9]:0": "wip", "Polyline [1FACB]:0": "wip", "Polyline [1FFC8]:0": "wip", "Polyline [20455]:0": "wip",
     "Polyline [2011B]:0": "done", "Polyline [2011A]:0": "done", "Polyline [1FF7E]:0": "done", "Polyline [1EC3E]:0": "done", "Polyline [1FF7F]:0": "done", "Polyline [1FF8A]:0": "done",
-    "Polyline [1FF7D]:0": "todo", "Polyline [1FEA1]:0": "todo", "Polyline [1FF89]:0": "todo",
+    "Polyline [1FF7D]:0": "done", "Polyline [1FEA1]:0": "done", "Polyline [1FF89]:0": "todo",
     "Polyline [1FFD6]:0": "done", "Polyline [1EC3C]:0": "done", "Polyline [1EC3A]:0": "done",
     "Polyline [1FF7C]:0": "done", "Polyline [1FE31]:0": "done", "Polyline [1F89D]:0": "done", "Polyline [1FF78]:0": "done",
     "Polyline [204D7]:0": "todo", "Polyline [204D6]:0": "todo",
-    "Polyline [1FF7A]:0": "wip", "Polyline [20119]:0": "todo", "Polyline [1FF7B]:0": "wip", "Polyline [1F676]:0": "wip",
+    "Polyline [1FF7A]:0": "wip", "Polyline [20119]:0": "wip", "Polyline [1FF7B]:0": "wip", "Polyline [1F676]:0": "wip",
   };
   const FEAT_ST = {
     "Lmwga298i": { "Polyline [8FAB]:0": "done", "Polyline [8FAA]:0": "done", "Polyline [8FA9]:0": "done",
@@ -897,13 +897,13 @@
       "Polyline [3B5]:0": "done", "Polyline [906D]:0": "done" },
     "Lmwg9txgl": ARMZ_ST, "Lmwg4fl84": ARMZ_ST,
     "Lmwgamemj": { "#0": "done", "#1": "done", "#2": "wip", "#3": "wip", "#13": "wip", "#27": "done", "#28": "wip", "#30": "done", "#32": "done", "#17": "wip",
-      "#14": "done", "#29": "wip", "#33": "done", "#20": "done", "#21": "done", "#16": "wip", "#34": "done" },
+      "#14": "done", "#29": "wip", "#33": "done", "#20": "done", "#21": "done", "#16": "wip", "#34": "done", "#28": "done" },
   };
   FEAT_ST["Lmwgajch1"] = FEAT_ST["Lmwgamemj"];
   // duplicate uploads of the same KMZ (older copy hidden)
   const HIDE_LAYERS = new Set(["Lmwg4fl84", "Lmwgajch1"]);
   // split one line into parts by length fraction (from the line's first vertex): [from, to, status]
-  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.49, "wip"], [0.49, 1, "done"]] } };
+  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.36, "wip"], [0.36, 1, "done"]] } };
   function splitGeo(layerId, g) {
     const sp = SPLIT[layerId]; if (!sp || !g || !g.features) return g;
     const dist = (a, b) => Math.hypot((a[0] - b[0]) * 103900, (a[1] - b[1]) * 111000);
