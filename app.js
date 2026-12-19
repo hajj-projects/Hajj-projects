@@ -735,7 +735,7 @@
       </div>
       <div class="grid g-2" style="margin-top:16px">
         <div class="card"><h2>كميات المشروع${PW ? ` <span class="hint">خلال الأسبوع: مقارنة بتقرير ${fmtDual(PW.info.reportDate || prevWeekId())}</span>` : ""}</h2><div class="scroll-x">${Q.length ? `<table class="tbl"><thead><tr><th>البند</th><th>الوحدة</th><th>التعاقدية</th><th>المنفذة</th><th>منفذ خلال الأسبوع</th><th>نسبة المنفذ</th></tr></thead><tbody>
-          ${Q.map(q => { const r = q.contract ? (q.done ?? 0) / q.contract : null, d = weekDelta(q, PW); return `<tr><td>${esc(q.item)}${q.note ? `<div class="small muted">${esc(q.note)}</div>` : ""}</td><td>${esc(q.unit || "")}</td><td class="n">${nf(q.contract)}</td><td class="n">${q.done == null ? "—" : nf(q.done)}</td><td class="n">${deltaTxt(d)}</td><td>${pbar(q.done == null ? null : r, c)}</td></tr>`; }).join("")}
+          ${Q.map(q => { const r = q.pct != null ? q.pct : q.contract ? (q.done ?? 0) / q.contract : null, d = weekDelta(q, PW); return `<tr><td>${esc(q.item)}${q.note ? `<div class="small muted">${esc(q.note)}</div>` : ""}</td><td>${esc(q.unit || "")}</td><td class="n">${nf(q.contract)}</td><td class="n">${q.done == null ? "—" : nf(q.done)}</td><td class="n">${deltaTxt(d)}</td><td>${pbar(q.done == null ? null : r, c)}</td></tr>`; }).join("")}
           </tbody></table>` : `<div class="empty">لا توجد كميات مسجلة.</div>`}</div></div>
         <div class="card"><h2>نطاقات المشروع <span class="hint">${SC.length} نطاق</span></h2>
           <div class="chips">${Object.entries(scCount).map(([k, n]) => badge(scopeCls(k), n, k)).join("")}</div>
