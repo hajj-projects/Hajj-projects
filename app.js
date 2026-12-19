@@ -903,7 +903,7 @@
   // duplicate uploads of the same KMZ (older copy hidden)
   const HIDE_LAYERS = new Set(["Lmwg4fl84", "Lmwgajch1"]);
   // split one line into parts by length fraction (from the line's first vertex): [from, to, status]
-  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.36, "wip"], [0.36, 1, "done"]] } };
+  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.5, "wip"], [0.5, 1, "done"]] } };
   function splitGeo(layerId, g) {
     const sp = SPLIT[layerId]; if (!sp || !g || !g.features) return g;
     const dist = (a, b) => Math.hypot((a[0] - b[0]) * 103900, (a[1] - b[1]) * 111000);
