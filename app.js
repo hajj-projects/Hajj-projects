@@ -483,7 +483,7 @@
     return `<h2 class="section-title">مخرجات المشاريع <span class="hint" style="font-weight:500">الكميات التعاقدية الإجمالية</span></h2>
     <div class="grid g-kpi">
       ${t("خطوط أنابيب المياه", (pipes / 1000).toFixed(1), "كم", `<span class="num">${money(pipes)}</span> م.ط · جديدة <span class="num">${money(newL)}</span> + استبدال <span class="num">${money(repL)}</span>`)}
-      ${t("المحابس", money(valves), "محبس", "بوابة وفراشة وغسيل وهواء وتخفيض ضغط")}
+      ${t("المحابس", money(valves), "محبس", "بوابة وفراشة وهواء وتخفيض ضغط")}
       ${t("الشبكيات", money(nets), "شبكية", "في المشاريع الأربعة")}
       ${t("محابس تخفيض الضغط", money(prv), "محبس", "منى وعرفات ومزدلفة")}
       ${t("عدادات قياس التدفق", money(meters), "عداد", "منى وعرفات ومزدلفة ومكة")}
@@ -897,13 +897,13 @@
       "Polyline [3B5]:0": "done", "Polyline [906D]:0": "done" },
     "Lmwg9txgl": ARMZ_ST, "Lmwg4fl84": ARMZ_ST,
     "Lmwgamemj": { "#0": "done", "#1": "done", "#2": "wip", "#3": "wip", "#13": "wip", "#27": "done", "#28": "wip", "#30": "done", "#32": "done", "#17": "wip",
-      "#14": "done", "#29": "wip", "#33": "done", "#20": "done", "#21": "done", "#16": "wip", "#34": "done", "#28": "done" },
+      "#14": "done", "#29": "wip", "#33": "done", "#20": "done", "#21": "done", "#16": "wip", "#34": "done", "#28": "done", "#9": "wip", "#19": "wip" },
   };
   FEAT_ST["Lmwgajch1"] = FEAT_ST["Lmwgamemj"];
   // duplicate uploads of the same KMZ (older copy hidden)
   const HIDE_LAYERS = new Set(["Lmwg4fl84", "Lmwgajch1"]);
   // split one line into parts by length fraction (from the line's first vertex): [from, to, status]
-  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.5, "wip"], [0.5, 1, "done"]] } };
+  const SPLIT = { "Lmwg953n4": { "#0": [[0, 0.175, "wip"], [0.175, 0.276, "done"], [0.276, 0.427, "wip"], [0.427, 0.46, "done"], [0.46, 0.522, "todo"], [0.522, 1, "done"]] } };
   function splitGeo(layerId, g) {
     const sp = SPLIT[layerId]; if (!sp || !g || !g.features) return g;
     const dist = (a, b) => Math.hypot((a[0] - b[0]) * 103900, (a[1] - b[1]) * 111000);
